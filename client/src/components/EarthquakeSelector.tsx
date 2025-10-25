@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import type { Earthquake } from "@shared/types";
-import { ChevronDown, ChevronUp, Activity } from "lucide-react";
+import { ChevronDown, ChevronUp, Activity, X } from "lucide-react";
 
 interface EarthquakeSelectorProps {
   earthquakes: Earthquake[];
@@ -15,6 +15,7 @@ export function EarthquakeSelector({
   onSelect,
 }: EarthquakeSelectorProps) {
   const [isExpanded, setIsExpanded] = useState(false);
+  const [isVisible, setIsVisible] = useState(true);
 
   const formatDate = (timestamp: number) => {
     return new Date(timestamp).toLocaleDateString("en-US", {
@@ -25,24 +26,35 @@ export function EarthquakeSelector({
     });
   };
 
+  if (!isVisible) {
+    return (
+      <button
+        onClick={() => setIsVisible(true)}
+        className="absolute top-4 left-4 md:top-6 md:left-6 z-10 p-3 backdrop-blur-xl bg-slate-900/70 border border-slate-700/50 rounded-xl shadow-2xl hover:bg-slate-800/70 transition-colors"
+      >
+        <Activity className="w-5 h-5 text-red-400" />
+      </button>
+    );
+  }
+
   return (
-    <div className="absolute top-6 left-6 z-10 w-96 max-h-[80vh] overflow-hidden">
+    <div className="absolute top-4 left-4 md:top-6 md:left-6 z-10 w-[calc(100vw-2rem)] sm:w-96 max-h-[80vh] overflow-hidden">
       <motion.div
         initial={{ opacity: 0, x: -20 }}
         animate={{ opacity: 1, x: 0 }}
         className="backdrop-blur-xl bg-slate-900/70 border border-slate-700/50 rounded-2xl shadow-2xl overflow-hidden"
       >
         {/* Header */}
-        <div
-          className="p-5 cursor-pointer flex items-center justify-between hover:bg-slate-800/50 transition-colors"
-          onClick={() => setIsExpanded(!isExpanded)}
-        >
-          <div className="flex items-center gap-3">
+        <div className="p-4 md:p-5 flex items-center justify-between border-b border-slate-700/30">
+          <div
+            className="flex items-center gap-3 flex-1 cursor-pointer"
+            onClick={() => setIsExpanded(!isExpanded)}
+          >
             <div className="p-2 bg-red-500/20 rounded-lg">
               <Activity className="w-5 h-5 text-red-400" />
             </div>
             <div>
-              <h2 className="text-lg font-bold text-white">
+              <h2 className="text-base md:text-lg font-bold text-white">
                 Recent Earthquakes
               </h2>
               <p className="text-xs text-slate-400">
@@ -50,16 +62,29 @@ export function EarthquakeSelector({
               </p>
             </div>
           </div>
-          {isExpanded ? (
-            <ChevronUp className="w-5 h-5 text-slate-400" />
-          ) : (
-            <ChevronDown className="w-5 h-5 text-slate-400" />
-          )}
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => setIsExpanded(!isExpanded)}
+              className="p-2 hover:bg-slate-700/50 rounded-lg transition-colors"
+            >
+              {isExpanded ? (
+                <ChevronUp className="w-5 h-5 text-slate-400" />
+              ) : (
+                <ChevronDown className="w-5 h-5 text-slate-400" />
+              )}
+            </button>
+            <button
+              onClick={() => setIsVisible(false)}
+              className="p-2 hover:bg-slate-700/50 rounded-lg transition-colors md:hidden"
+            >
+              <X className="w-5 h-5 text-slate-400" />
+            </button>
+          </div>
         </div>
 
         {/* Selected earthquake preview */}
         {selectedEarthquake && !isExpanded && (
-          <div className="px-5 pb-5 border-t border-slate-700/30 pt-4">
+          <div className="px-4 md:px-5 pb-4 md:pb-5 pt-4">
             <div className="flex items-start justify-between">
               <div>
                 <div className="flex items-baseline gap-2 mb-1">
@@ -90,7 +115,7 @@ export function EarthquakeSelector({
               exit={{ height: 0 }}
               className="overflow-hidden"
             >
-              <div className="max-h-96 overflow-y-auto border-t border-slate-700/30">
+              <div className="max-h-[60vh] md:max-h-96 overflow-y-auto">
                 {earthquakes.map((eq, index) => (
                   <motion.div
                     key={eq.id}
@@ -101,7 +126,7 @@ export function EarthquakeSelector({
                       onSelect(eq);
                       setIsExpanded(false);
                     }}
-                    className={`p-4 cursor-pointer transition-all border-b border-slate-700/20 last:border-b-0 ${
+                    className={`p-3 md:p-4 cursor-pointer transition-all border-b border-slate-700/20 last:border-b-0 ${
                       selectedEarthquake?.id === eq.id
                         ? "bg-blue-500/20 hover:bg-blue-500/30"
                         : "hover:bg-slate-800/50"
@@ -111,7 +136,7 @@ export function EarthquakeSelector({
                       <div className="flex-1">
                         <div className="flex items-baseline gap-2 mb-1">
                           <span
-                            className={`text-xl font-bold ${
+                            className={`text-lg md:text-xl font-bold ${
                               eq.magnitude >= 7
                                 ? "text-red-400"
                                 : eq.magnitude >= 6
