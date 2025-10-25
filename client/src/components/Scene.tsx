@@ -28,7 +28,7 @@ export function Scene({ earthquake, earthquakeDetail, detailLoading }: SceneProp
     );
   }
 
-  const hasMomentTensor = earthquakeDetail?.momentTensor !== null;
+  const hasMomentTensor = earthquakeDetail?.momentTensor !== null && earthquakeDetail?.momentTensor !== undefined;
 
   return (
     <group ref={groupRef}>
@@ -60,7 +60,7 @@ export function Scene({ earthquake, earthquakeDetail, detailLoading }: SceneProp
       />
 
       {/* Focal mechanism "beach ball" */}
-      {hasMomentTensor && earthquakeDetail.momentTensor && (
+      {hasMomentTensor && earthquakeDetail && earthquakeDetail.momentTensor && (
         <>
           <BeachBall
             momentTensor={earthquakeDetail.momentTensor}
